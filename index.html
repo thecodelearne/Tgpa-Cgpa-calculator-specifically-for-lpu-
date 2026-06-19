@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Calculator (TGPA & CGPA)</title>
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary-color: #06b6d4;
+            --secondary-hover: #0891b2;
+            --shortcut-color: #2563eb;
+            --shortcut-hover: #1d4ed8;
+            --background: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --border: #e5e7eb;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            gap: 30px;
+        }
+
+        .container {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            width: 100%;
+            max-width: 600px;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            text-align: center;
+            margin-bottom: 24px;
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .section-desc {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        /* Styling for the Pre-fill feature area */
+        .shortcut-area {
+            background: #eff6ff;
+            border: 1px dashed #bfdbfe;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .shortcut-text {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #1e40af;
+        }
+
+        .btn-shortcut {
+            background-color: var(--shortcut-color);
+            color: white;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .btn-shortcut:hover {
+            background-color: var(--shortcut-hover);
+        }
+
+        .row-header {
+            display: flex;
+            gap: 15px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            padding-right: 45px; /* Aligns with delete button spacing */
+        }
+
+        .header-item { flex: 1; text-align: center; }
+        .header-item.subject { flex: 1.2; text-align: left; }
+
+        .dynamic-list {
+            margin-bottom: 20px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 12px;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .input-row input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-row input.subj-name { flex: 1.2; }
+
+        .input-row input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .btn-delete:hover {
+            background: #dc2626;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button.btn-action {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-add { background-color: #10b981; color: white; }
+        .btn-add:hover { background-color: #059669; }
+
+        .btn-calc-tgpa { background-color: var(--secondary-color); color: white; }
+        .btn-calc-tgpa:hover { background-color: var(--secondary-hover); }
+
+        .btn-calc-cgpa { background-color: var(--primary-color); color: white; }
+        .btn-calc-cgpa:hover { background-color: var(--primary-hover); }
+
+        .result-box {
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #eef2ff;
+            border-left: 4px solid var(--primary-color);
+            border-radius: 4px;
+            text-align: center;
+            display: none;
+        }
+
+        #tgpaResultBox {
+            background-color: #ecfeff;
+            border-left-color: var(--secondary-color);
+        }
+
+        .result-box.show { display: block; }
+
+        .result-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-top: 5px;
+        }
+        
+        #tgpaResultBox .result-value { color: var(--secondary-color); }
+
+        /* Specific styles for CGPA semester label */
+        .sem-label { font-weight: 500; min-width: 100px; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>1. Calculate Semester TGPA</h1>
+        <p class="section-desc">Enter your marks out of 100 and credit hours for each subject in the current semester.</p>
+        
+        <!-- SECTION 225BD QUICK FILL SHORTCUT -->
+        <div class="shortcut-area">
+            
+            <button class="btn-shortcut" onclick="prefillSection225BD()">Pre-fill 225BD Subjects</button>
+        </div>
+
+        <div class="row-header">
+            <div class="header-item subject">Subject / Course</div>
+            <div class="header-item">Marks (Max 100)</div>
+            <div class="header-item">Credits</div>
+        </div>
+
+        <div id="subjectList" class="dynamic-list">
+            <div class="input-row">
+                <input type="text" placeholder="e.g. Mathematics" class="subj-name">
+                <input type="number" min="0" max="100" placeholder="Marks" class="subj-marks">
+                <input type="number" min="1" max="10" placeholder="Credits" class="subj-credits">
+                <button class="btn-delete" onclick="removeRow(this)">×</button>
+            </div>
+            <div class="input-row">
+                <input type="text" placeholder="e.g. Physics" class="subj-name">
+                <input type="number" min="0" max="100" placeholder="Marks" class="subj-marks">
+                <input type="number" min="1" max="10" placeholder="Credits" class="subj-credits">
+                <button class="btn-delete" onclick="removeRow(this)">×</button>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn-action btn-add" onclick="addSubject()">+ Add Subject</button>
+            <button class="btn-action btn-calc-tgpa" onclick="calculateTGPA()">Calculate TGPA</button>
+        </div>
+
+        <div id="tgpaResultBox" class="result-box">
+            <span>Your Semester TGPA is</span>
+            <div id="tgpaResult" class="result-value">0.00</div>
+        </div>
+    </div>
+
+
+    <div class="container">
+        <h1>2. Calculate Overall CGPA</h1>
+        <p class="section-desc">Enter the final TGPA/GPA for all your completed semesters to get your total Cumulative CGPA.</p>
+
+        <div id="semesterList" class="dynamic-list">
+            <div class="input-row">
+                <span class="sem-label">Semester 1</span>
+                <input type="number" step="0.01" min="0" max="10" placeholder="Enter GPA / TGPA" class="gpa-input">
+                <button class="btn-delete" onclick="removeSemester(this)">×</button>
+            </div>
+            <div class="input-row">
+                <span class="sem-label">Semester 2</span>
+                <input type="number" step="0.01" min="0" max="10" placeholder="Enter GPA / TGPA" class="gpa-input">
+                <button class="btn-delete" onclick="removeSemester(this)">×</button>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn-action btn-add" onclick="addSemester()">+ Add Semester</button>
+            <button class="btn-action btn-calc-cgpa" onclick="calculateCGPA()">Calculate CGPA</button>
+        </div>
+
+        <div id="resultBox" class="result-box">
+            <span>Your Cumulative GPA (CGPA) is</span>
+            <div id="cgpaResult" class="result-value">0.00</div>
+        </div>
+    </div>
+
+    <script>
+        let semesterCount = 2;
+
+        // Data array extracted exactly from your image_49a1c9.png
+        const sectionData225BD = [
+            { name: "Csi 101", credits: 4 },
+            { name: "Cse 121", credits: 2 },
+            { name: "Int 306", credits: 4 },
+            { name: "Mth 166", credits: 4 },
+            { name: "Che 110", credits: 2 },
+            { name: "Ece 279", credits: 1 },
+            { name: "Ece 249", credits: 3 },
+            { name: "Pel",     credits: 3 }
+        ];
+
+        // --- Helper: Basic row removal ---
+        function removeRow(button) {
+            button.parentElement.remove();
+        }
+
+        // --- TGPA Functions ---
+        function addSubject() {
+            const list = document.getElementById('subjectList');
+            const row = document.createElement('div');
+            row.className = 'input-row';
+            row.innerHTML = `
+                <input type="text" placeholder="Subject Name" class="subj-name">
+                <input type="number" min="0" max="100" placeholder="Marks" class="subj-marks">
+                <input type="number" min="1" max="10" placeholder="Credits" class="subj-credits">
+                <button class="btn-delete" onclick="removeRow(this)">×</button>
+            `;
+            list.appendChild(row);
+        }
+
+        // --- AUTOMATED TRIGGER FOR SECTION 225BD ---
+        function prefillSection225BD() {
+            const list = document.getElementById('subjectList');
+            list.innerHTML = ''; // Clear default rows
+            
+            sectionData225BD.forEach(sub => {
+                const row = document.createElement('div');
+                row.className = 'input-row';
+                row.innerHTML = `
+                    <input type="text" value="${sub.name}" class="subj-name">
+                    <input type="number" min="0" max="100" placeholder="Marks" class="subj-marks">
+                    <input type="number" min="1" max="10" value="${sub.credits}" class="subj-credits">
+                    <button class="btn-delete" onclick="removeRow(this)">×</button>
+                `;
+                list.appendChild(row);
+            });
+            
+            // Hide previous results if any since new subjects have loaded
+            document.getElementById('tgpaResultBox').classList.remove('show');
+        }
+
+        // Convert raw marks out of 100 to a standard 10-point scale Grade Point.
+        function marksToGradePoint(marks) {
+            if (marks >= 93) return 10;
+            if (marks >= 82) return 9;
+            if (marks >= 70) return 8;
+            if (marks >= 60) return 7;
+            if (marks >= 50) return 6;
+            if (marks >= 45) return 5;
+            if (marks >= 40) return 4;
+            return 0; // Fail 
+        }
+
+        function calculateTGPA() {
+            const rows = document.querySelectorAll('#subjectList .input-row');
+            let totalEarnedPoints = 0;
+            let totalCredits = 0;
+            let validInputs = false;
+
+            rows.forEach(row => {
+                const marks = parseFloat(row.querySelector('.subj-marks').value);
+                const credits = parseFloat(row.querySelector('.subj-credits').value);
+
+                if (!isNaN(marks) && !isNaN(credits) && marks >= 0 && marks <= 100 && credits > 0) {
+                    const gradePoint = marksToGradePoint(marks);
+                    totalEarnedPoints += (gradePoint * credits);
+                    totalCredits += credits;
+                    validInputs = true;
+                }
+            });
+
+            const resultBox = document.getElementById('tgpaResultBox');
+            const resultVal = document.getElementById('tgpaResult');
+
+            if (!validInputs) {
+                alert('Please fill out at least one subject with valid marks (0-100) and credit points!');
+                resultBox.classList.remove('show');
+                return;
+            }
+
+            const tgpa = totalEarnedPoints / totalCredits;
+            resultVal.innerText = tgpa.toFixed(2);
+            resultBox.classList.add('show');
+        }
+
+
+        // --- CGPA Functions ---
+        function addSemester() {
+            semesterCount++;
+            const list = document.getElementById('semesterList');
+            const row = document.createElement('div');
+            row.className = 'input-row';
+            row.innerHTML = `
+                <span class="sem-label">Semester ${semesterCount}</span>
+                <input type="number" step="0.01" min="0" max="10" placeholder="Enter GPA / TGPA" class="gpa-input">
+                <button class="btn-delete" onclick="removeSemester(this)">×</button>
+            `;
+            list.appendChild(row);
+        }
+
+        function removeSemester(button) {
+            button.parentElement.remove();
+            reindexSemesters();
+        }
+
+        function reindexSemesters() {
+            const rows = document.querySelectorAll('#semesterList .input-row');
+            semesterCount = rows.length;
+            rows.forEach((row, index) => {
+                row.querySelector('.sem-label').innerText = `Semester ${index + 1}`;
+            });
+        }
+
+        function calculateCGPA() {
+            const inputs = document.querySelectorAll('.gpa-input');
+            let totalGPA = 0;
+            let validSemesters = 0;
+
+            inputs.forEach(input => {
+                const val = parseFloat(input.value);
+                if (!isNaN(val) && val >= 0) {
+                    totalGPA += val;
+                    validSemesters++;
+                }
+            });
+
+            const resultBox = document.getElementById('resultBox');
+            const cgpaResult = document.getElementById('cgpaResult');
+
+            if (validSemesters === 0) {
+                alert('Please enter at least one valid Semester GPA.');
+                resultBox.classList.remove('show');
+                return;
+            }
+
+            const cgpa = totalGPA / validSemesters;
+            cgpaResult.innerText = cgpa.toFixed(2);
+            resultBox.classList.add('show');
+        }
+    </script>
+</body>
+</html>
